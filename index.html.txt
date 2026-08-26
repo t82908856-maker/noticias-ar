@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noticias Ar</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-color: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --danger-color: #ef4444;
+      --border-color: #334155;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    h1 { margin: 0; font-size: 1.8rem; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--border-color);
+    }
+
+    .btn-primary {
+      background: var(--accent-color);
+      color: #000;
+      border: none;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      border-color: var(--danger-color);
+      color: var(--danger-color);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-color);
+      color: white;
+    }
+
+    .category-section {
+      margin-bottom: 40px;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      border-left: 4px solid var(--accent-color);
+      padding-left: 10px;
+    }
+
+    .category-title {
+      font-size: 1.4rem;
+      margin: 0;
+      color: var(--accent-color);
+    }
+
+    .cat-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    /* Tarjeta */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    .card-cover {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: #090d16;
+    }
+
+    .cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Badge Superior Circular */
+    .logo-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+      box-sizing: border-box;
+    }
+
+    .logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Pie de Tarjeta con Mini Logo */
+    .card-footer {
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-bg);
+    }
+
+    .logo-mini {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      object-fit: contain;
+      background: #fff;
+      padding: 1px;
+    }
+
+    .diario-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      flex-grow: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-color);
+      text-decoration: none;
+    }
+
+    .diario-name:hover {
+      color: var(--accent-color);
+    }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 4px;
+      border-radius: 4px;
+    }
+
+    .btn-icon:hover {
+      color: var(--text-color);
+      background: var(--border-color);
+    }
+
+    /* Modal de Edición */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal h3 { margin-top: 0; }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-color);
+      box-sizing: border-box;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    .modal-right {
+      display: flex;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Noticias Ar</h1>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="abrirModalCrearDiario()">+ Agregar Diario</button>
+      <button class="btn" onclick="crearCategoria()">+ Nueva Categoría</button>
+      <button class="btn" onclick="exportarJSON()">⬇ Exportar JSON</button>
+      <button class="btn" onclick="document.getElementById('import-file').click()">⬆ Importar JSON</button>
+      <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importarJSON(event)">
+      <button class="btn btn-danger" onclick="restaurarValoresPorDefecto()">Restaurar</button>
+    </div>
+  </header>
+
+  <main id="app-container"></main>
+
+  <!-- Modal para Crear / Editar Diario -->
+  <div class="modal-overlay" id="diarioModal">
+    <div class="modal">
+      <h3 id="modal-title">Editar Diario</h3>
+      <input type="hidden" id="edit-id">
+      
+      <div class="form-group">
+        <label for="edit-categoria">Categoría:</label>
+        <select id="edit-categoria"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="edit-nombre">Nombre del Diario:</label>
+        <input type="text" id="edit-nombre" placeholder="Ej: Clarín">
+      </div>
+
+      <div class="form-group">
+        <label for="edit-url">Sitio Web (URL):</label>
+        <input type="text" id="edit-url" placeholder="https://ejemplo.com">
+      </div>
+
+      <div class="form-group">
+        <label for="edit-logo">URL de Logo Personalizado (Opcional):</label>
+        <input type="text" id="edit-logo" placeholder="Si está vacío se usará Clearbit">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" id="btn-eliminar-diario" onclick="eliminarDiarioActual()">Eliminar</button>
+        <div class="modal-right">
+          <button type="button" class="btn" onclick="cerrarModal()">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="guardarDiario()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const datosIniciales = {
+      "Generales": [
+        { id: "clarin", nombre: "Clarín", url: "https://clarin.com", logoCustom: "" },
+        { id: "la-nacion", nombre: "La Nación", url: "https://lanacion.com.ar", logoCustom: "" },
+        { id: "infobae", nombre: "Infobae", url: "https://infobae.com", logoCustom: "" },
+        { id: "pagina-12", nombre: "Página 12", url: "https://pagina12.com.ar", logoCustom: "" },
+        { id: "perfil", nombre: "Perfil", url: "https://perfil.com", logoCustom: "" },
+        { id: "tn", nombre: "TN", url: "https://tn.com.ar", logoCustom: "" }
+      ],
+      "Economía y Política": [
+        { id: "ambito", nombre: "Ámbito", url: "https://ambito.com", logoCustom: "" },
+        { id: "cronista", nombre: "El Cronista", url: "https://cronista.com", logoCustom: "" },
+        { id: "iprofesional", nombre: "iProfesional", url: "https://iprofesional.com", logoCustom: "" },
+        { id: "mundo-gremial", nombre: "Mundo Gremial", url: "https://mundogremial.com/", logoCustom: "" }
+      ],
+      "Deportes": [
+        { id: "ole", nombre: "Olé", url: "https://ole.com.ar", logoCustom: "" },
+        { id: "tyc-sports", nombre: "TyC Sports", url: "https://tycsports.com", logoCustom: "" },
+        { id: "espn", nombre: "ESPN", url: "https://espn.com.ar", logoCustom: "" }
+      ],
+      "Celebridades y Moda": [
+        { id: "pronto", nombre: "Pronto", url: "https://pronto.com.ar", logoCustom: "" },
+        { id: "caras", nombre: "Caras", url: "https://caras.perfil.com", logoCustom: "" },
+        { id: "hola", nombre: "¡Hola!", url: "https://hola.com.ar", logoCustom: "" }
+      ]
+    };
+
+    let appData = {};
+    let categoriaOrigenActual = "";
+
+    function cargarDatos() {
+      const guardado = localStorage.getItem("medios_app_data");
+      appData = guardado ? JSON.parse(guardado) : JSON.parse(JSON.stringify(datosIniciales));
+    }
+
+    function guardarDatos() {
+      localStorage.setItem("medios_app_data", JSON.stringify(appData));
+    }
+
+    function extraerDominio(url) {
+      if (!url) return "";
+      return url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "").split('/')[0];
+    }
+
+    function obtenerLogoUrl(diario) {
+      if (diario.logoCustom && diario.logoCustom.trim() !== "") {
+        return diario.logoCustom.trim();
+      }
+      const dominio = extraerDominio(diario.url);
+      return `https://logo.clearbit.com/${dominio}`;
+    }
+
+    function renderizarTodo() {
+      const container = document.getElementById("app-container");
+      container.innerHTML = "";
+
+      Object.keys(appData).forEach(cat => {
+        const section = document.createElement("div");
+        section.className = "category-section";
+        
+        section.innerHTML = `
+          <div class="category-header">
+            <h2 class="category-title">${cat}</h2>
+            <div class="cat-actions">
+              <button class="btn-icon" title="Renombrar Categoría" onclick="renombrarCategoria('${cat}')">✎</button>
+              <button class="btn-icon" title="Eliminar Categoría" onclick="eliminarCategoria('${cat}')">🗑</button>
+            </div>
+          </div>
+        `;
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+
+        appData[cat].forEach(diario => {
+          const logoUrl = obtenerLogoUrl(diario);
+          const portadaPlaceholder = `https://picsum.photos/seed/${diario.id}/300/400`;
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-cover">
+              <img src="${portadaPlaceholder}" class="cover-img" alt="Portada de ${diario.nombre}">
+              <div class="logo-badge">
+                <img src="${logoUrl}" alt="Logo" onerror="this.parentElement.style.display='none'">
+              </div>
+            </div>
+            <div class="card-footer">
+              <img src="${logoUrl}" class="logo-mini" alt="" onerror="this.style.display='none'">
+              <a href="${diario.url}" target="_blank" class="diario-name">${diario.nombre}</a>
+              <button class="btn-icon" title="Editar Diario" onclick="abrirModalEditarDiario('${cat}', '${diario.id}')">✎</button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        section.appendChild(grid);
+        container.appendChild(section);
+      });
+    }
+
+    function crearCategoria() {
+      const nombre = prompt("Ingrese el nombre de la nueva categoría:");
+      if (nombre && nombre.trim() !== "") {
+        const catNombre = nombre.trim();
+        if (appData[catNombre]) {
+          alert("Esa categoría ya existe.");
+          return;
+        }
+        appData[catNombre] = [];
+        guardarDatos();
+        renderizarTodo();
+      }
+    }
+
+    function renombrarCategoria(catAntigua) {
+      const nuevoNombre = prompt(`Renombrar la categoría "${catAntigua}":`, catAntigua);
+      if (nuevoNombre && nuevoNombre.trim() !== "" && nuevoNombre !== catAntigua) {
+        const catNueva = nuevoNombre.trim();
+        if (appData[catNueva]) {
+          alert("Ya existe una categoría con ese nombre.");
+          return;
+        }
+        
+        const nuevaEstructura = {};
+        Object.keys(appData).forEach(k => {
+          if (k === catAntigua) {
+            nuevaEstructura[catNueva] = appData[catAntigua];
+          } else {
+            nuevaEstructura[k] = appData[k];
+          }
+        });
+
+        appData = nuevaEstructura;
+        guardarDatos();
+        renderizarTodo();
+      }
+    }
+
+    function eliminarCategoria(cat) {
+      if (confirm(`¿Seguro que querés eliminar la categoría "${cat}" y todos sus diarios?`)) {
+        delete appData[cat];
+        guardarDatos();
+        renderizarTodo();
+      }
+    }
+
+    function actualizarSelectCategorias(catSeleccionada = "") {
+      const select = document.getElementById("edit-categoria");
+      select.innerHTML = "";
+      Object.keys(appData).forEach(cat => {
+        const option = document.createElement("option");
+        option.value = cat;
+        option.textContent = cat;
+        if (cat === catSeleccionada) option.selected = true;
+        select.appendChild(option);
+      });
+    }
+
+    function abrirModalCrearDiario() {
+      const categorias = Object.keys(appData);
+      if (categorias.length === 0) {
+        alert("Primero debés crear al menos una categoría.");
+        return;
+      }
+
+      document.getElementById("modal-title").innerText = "Agregar Nuevo Diario";
+      document.getElementById("edit-id").value = "";
+      document.getElementById("edit-nombre").value = "";
+      document.getElementById("edit-url").value = "";
+      document.getElementById("edit-logo").value = "";
+      document.getElementById("btn-eliminar-diario").style.display = "none";
+
+      categoriaOrigenActual = categorias[0];
+      actualizarSelectCategorias(categoriaOrigenActual);
+      document.getElementById("diarioModal").classList.add("active");
+    }
+
+    function abrirModalEditarDiario(cat, id) {
+      const diario = appData[cat].find(d => d.id === id);
+      if (!diario) return;
+
+      document.getElementById("modal-title").innerText = "Editar Diario";
+      document.getElementById("edit-id").value = id;
+      document.getElementById("edit-nombre").value = diario.nombre;
+      document.getElementById("edit-url").value = diario.url;
+      document.getElementById("edit-logo").value = diario.logoCustom || "";
+      document.getElementById("btn-eliminar-diario").style.display = "block";
+
+      categoriaOrigenActual = cat;
+      actualizarSelectCategorias(cat);
+      document.getElementById("diarioModal").classList.add("active");
+    }
+
+    function cerrarModal() {
+      document.getElementById("diarioModal").classList.remove("active");
+    }
+
+    function guardarDiario() {
+      const id = document.getElementById("edit-id").value;
+      const catDestino = document.getElementById("edit-categoria").value;
+      const nombre = document.getElementById("edit-nombre").value.trim();
+      const url = document.getElementById("edit-url").value.trim();
+      const logoCustom = document.getElementById("edit-logo").value.trim();
+
+      if (!nombre || !url) {
+        alert("El nombre y la URL son requeridos.");
+        return;
+      }
+
+      if (id === "") {
+        const nuevoId = "diario-" + Date.now();
+        appData[catDestino].push({ id: nuevoId, nombre, url, logoCustom });
+      } else {
+        let diario = appData[categoriaOrigenActual].find(d => d.id === id);
+        
+        if (categoriaOrigenActual !== catDestino) {
+          appData[categoriaOrigenActual] = appData[categoriaOrigenActual].filter(d => d.id !== id);
+          appData[catDestino].push(diario);
+        }
+
+        diario.nombre = nombre;
+        diario.url = url;
+        diario.logoCustom = logoCustom;
+      }
+
+      guardarDatos();
+      renderizarTodo();
+      cerrarModal();
+    }
+
+    function eliminarDiarioActual() {
+      const id = document.getElementById("edit-id").value;
+      if (!id) return;
+
+      if (confirm("¿Seguro que querés eliminar este diario?")) {
+        appData[categoriaOrigenActual] = appData[categoriaOrigenActual].filter(d => d.id !== id);
+        guardarDatos();
+        renderizarTodo();
+        cerrarModal();
+      }
+    }
+
+    function exportarJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `noticias_ar_config_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function importarJSON(event) {
+      const fileReader = new FileReader();
+      fileReader.onload = function(e) {
+        try {
+          const parsedData = JSON.parse(e.target.result);
+          if (typeof parsedData === "object" && parsedData !== null) {
+            appData = parsedData;
+            guardarDatos();
+            renderizarTodo();
+            alert("Configuración importada exitosamente.");
+          } else {
+            alert("El archivo JSON no tiene un formato válido.");
+          }
+        } catch (error) {
+          alert("Error al leer el archivo JSON.");
+        }
+      };
+      fileReader.readAsText(event.target.files[0]);
+    }
+
+    function restaurarValoresPorDefecto() {
+      if (confirm("¿Querés restaurar las categorías y diarios originales por defecto?")) {
+        localStorage.removeItem("medios_app_data");
+        cargarDatos();
+        renderizarTodo();
+      }
+    }
+
+    cargarDatos();
+    renderizarTodo();
+  </script>
+</body>
+</html>
+         
+    
